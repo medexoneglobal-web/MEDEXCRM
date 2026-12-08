@@ -10897,7 +10897,25 @@
                         cleanRow[key] = value || '';
                     }
                 }
-                return cleanRow;
+
+                // STATUS is a computed table column (_status), not a stored field, so it has to be
+                // derived here - otherwise it is stripped by the internal-key check above and
+                // never reaches the exported file. Place it right after the MTN end date.
+                const statusLabel = getRowStatus(row).label;
+                const statusAnchor = 'CMS/MHIS MTN END DATE';
+                const orderedRow = {};
+                let statusPlaced = false;
+                for (const [key, value] of Object.entries(cleanRow)) {
+                    orderedRow[key] = value;
+                    if (key === statusAnchor) {
+                        orderedRow['STATUS'] = statusLabel;
+                        statusPlaced = true;
+                    }
+                }
+                if (!statusPlaced) {
+                    orderedRow['STATUS'] = statusLabel;
+                }
+                return orderedRow;
             });
 
             const worksheet = XLSX.utils.json_to_sheet(exportData);
