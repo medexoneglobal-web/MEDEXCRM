@@ -10,6 +10,7 @@
     <title>CRM System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
     <style>
@@ -4483,12 +4484,12 @@
            ============================================ */
         .mtn-cat-cards-container {
             display: grid;
-            grid-template-columns: repeat(8, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 10px;
             margin-bottom: 20px;
         }
         @media (max-width: 1400px) {
-            .mtn-cat-cards-container { grid-template-columns: repeat(4, 1fr); }
+            .mtn-cat-cards-container { grid-template-columns: repeat(5, 1fr); }
         }
         @media (max-width: 900px) {
             .mtn-cat-cards-container { grid-template-columns: repeat(2, 1fr); }
@@ -4541,6 +4542,10 @@
         .mtn-cat-card.red.active::before { background: #ef4444; }
         .mtn-cat-card.rose.active { background: #fff1f2; border-color: #fecdd3; }
         .mtn-cat-card.rose.active::before { background: #f43f5e; }
+        .mtn-cat-card.indigo.active { background: #eef2ff; border-color: #c7d2fe; }
+        .mtn-cat-card.indigo.active::before { background: #6366f1; }
+        .mtn-cat-card.slate.active { background: #f8fafc; border-color: #cbd5e1; }
+        .mtn-cat-card.slate.active::before { background: #64748b; }
 
         .mtn-cat-card-icon {
             width: 32px; height: 32px;
@@ -4557,6 +4562,8 @@
         .mtn-cat-card-icon.teal { background: #f0fdfa; color: #0d9488; }
         .mtn-cat-card-icon.red { background: #fef2f2; color: #dc2626; }
         .mtn-cat-card-icon.rose { background: #fff1f2; color: #f43f5e; }
+        .mtn-cat-card-icon.indigo { background: #eef2ff; color: #4f46e5; }
+        .mtn-cat-card-icon.slate { background: #f1f5f9; color: #475569; }
 
         .mtn-cat-card-value {
             font-size: 18px; font-weight: 700; color: #111827;
@@ -4582,6 +4589,8 @@
         .mtn-cat-card-pct.teal { background: #f0fdfa; color: #0d9488; }
         .mtn-cat-card-pct.red { background: #fef2f2; color: #dc2626; }
         .mtn-cat-card-pct.rose { background: #fff1f2; color: #f43f5e; }
+        .mtn-cat-card-pct.indigo { background: #eef2ff; color: #4f46e5; }
+        .mtn-cat-card-pct.slate { background: #f1f5f9; color: #475569; }
 
         /* Detail Container */
         .mtn-cat-detail-container {
@@ -4963,6 +4972,125 @@
         .mtn-renewal-page-btn:hover { background: #f3f4f6; }
         .mtn-renewal-page-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
         .mtn-renewal-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ========================
+           MONTHLY BILLING REPORT STYLES
+           ======================== */
+        .report-new-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            line-height: 1.4;
+        }
+        .mbr-panel { padding: 0; }
+        #mbrContent { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+
+        .mbr-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .mbr-header-left { display: flex; align-items: flex-start; gap: 12px; }
+        .mbr-header-actions { display: flex; align-items: center; gap: 8px; }
+        .mbr-back-btn {
+            width: 38px; height: 38px; border-radius: 10px; border: 1px solid #e2e8f0;
+            background: #fff; color: #475569; font-size: 16px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .mbr-back-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .mbr-header h2 { font-size: 22px; font-weight: 700; color: #1e293b; margin: 0 0 4px; }
+        .mbr-header p { font-size: 13px; color: #64748b; margin: 0; }
+
+        .mbr-filters {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;
+        }
+        .mbr-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 170px; }
+        .mbr-filter-group > label { font-size: 12px; font-weight: 600; color: #475569; }
+        .mbr-filter-select {
+            padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px;
+            background: #fff; color: #334155; min-width: 160px;
+        }
+        .mbr-filter-select:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+        .mbr-filter-actions { display: flex; gap: 8px; align-items: flex-end; margin-left: auto; }
+
+        .mbr-box-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .mbr-box {
+            display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+            border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 7px 14px;
+            min-width: 190px; transition: all 0.15s;
+        }
+        .mbr-box:hover { border-color: #cbd5e1; }
+        .mbr-box input[type="checkbox"] { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #4f46e5; }
+        .mbr-box .mbr-box-icon { font-size: 16px; }
+        .mbr-box .mbr-box-count { display: block; font-size: 17px; font-weight: 700; line-height: 1.1; color: #1e293b; }
+        .mbr-box .mbr-box-label { display: block; font-size: 11px; font-weight: 600; color: #64748b; }
+        .mbr-box.active-selected { border-color: #22c55e; background: #f0fdf4; }
+        .mbr-box.active-selected .mbr-box-count { color: #15803d; }
+        .mbr-box.expired-selected { border-color: #f97316; background: #fff7ed; }
+        .mbr-box.expired-selected .mbr-box-count { color: #c2410c; }
+
+        .mbr-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+            cursor: pointer; border: 1px solid transparent; transition: all 0.2s; white-space: nowrap;
+        }
+        .mbr-btn-export { background: #16a34a; color: #fff; border-color: #16a34a; }
+        .mbr-btn-export:hover { background: #15803d; }
+        .mbr-btn-outline { background: #fff; color: #475569; border-color: #cbd5e1; }
+        .mbr-btn-outline:hover { background: #f1f5f9; }
+
+        .mbr-info {
+            font-size: 12px; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1;
+            border-radius: 8px; padding: 8px 12px; line-height: 1.6;
+        }
+        .mbr-info strong { color: #334155; }
+
+        .mbr-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+        .mbr-section-header {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid #e2e8f0;
+        }
+        .mbr-section-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1e293b; margin: 0; }
+        .mbr-section-title .mbr-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mbr-section.active .mbr-dot { background: #22c55e; }
+        .mbr-section.expired .mbr-dot { background: #f97316; }
+        .mbr-section-count { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+        .mbr-section.active .mbr-section-count { background: #dcfce7; color: #15803d; }
+        .mbr-section.expired .mbr-section-count { background: #ffedd5; color: #c2410c; }
+        .mbr-section-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .mbr-rows-select { padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; color: #334155; background: #fff; }
+
+        .mbr-table-scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+        .mbr-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+        .mbr-table thead th {
+            position: sticky; top: 0; z-index: 5; background: #f8fafc; color: #475569;
+            padding: 10px 12px; text-align: left; font-weight: 700; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.2px; border-bottom: 1px solid #e2e8f0;
+        }
+        .mbr-table tbody td { padding: 9px 12px; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .mbr-table tbody tr:hover { background: #f8fafc; }
+        .mbr-link { color: #2563eb; cursor: pointer; font-weight: 500; }
+        .mbr-link:hover { text-decoration: underline; }
+
+        .mbr-pagination {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid #e2e8f0; background: #fff;
+        }
+        .mbr-page-info { font-size: 13px; color: #64748b; }
+        .mbr-page-btns { display: flex; gap: 4px; align-items: center; }
+        .mbr-page-btn {
+            padding: 6px 11px; border: 1px solid #e2e8f0; background: #fff; color: #475569;
+            border-radius: 6px; cursor: pointer; font-size: 13px; transition: all 0.15s;
+        }
+        .mbr-page-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+        .mbr-page-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+        .mbr-page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -5467,6 +5595,7 @@
                         <button class="report-subtab" id="productReportSubTab" onclick="showReportPanel('productReport')">&#128202; Product Report</button>
                         <button class="report-subtab" id="multiProductReportSubTab" onclick="showReportPanel('multiProductReport')">&#127942; Multi-Product</button>
                         <button class="report-subtab" id="clinicPerformanceReportSubTab" onclick="showReportPanel('clinicPerformanceReport')">&#127760; Clinic by Region</button>
+                        <button class="report-subtab" id="monthlyBillingReportSubTab" onclick="showReportPanel('monthlyBillingReport')">&#128197; Monthly Billing Report <span class="report-new-badge">New</span></button>
                     </div>
                     
                     <!-- Available Reports Section -->
@@ -5571,6 +5700,20 @@
                                 </ul>
                                 <button class="report-card-btn" onclick="showReportPanel('clinicPerformanceReport')">View Report &#8250;</button>
                             </div>
+                            <div class="report-card">
+                                <div class="report-card-header">
+                                    <div class="report-card-icon purple">&#128197;</div>
+                                    <div class="report-card-title" style="display:flex;align-items:center;gap:8px;">Monthly Billing Report <span class="report-new-badge">New</span></div>
+                                </div>
+                                <div class="report-card-desc">Simple monthly customer billing list combined from the MTN categorized records, split into active and expired customers.</div>
+                                <ul class="report-card-features">
+                                    <li>Active &amp; Expired Customer List</li>
+                                    <li>Filter by Billing Month</li>
+                                    <li>M1G / Dealer Filter</li>
+                                    <li>Export to Excel (.xlsx)</li>
+                                </ul>
+                                <button class="report-card-btn" onclick="showReportPanel('monthlyBillingReport')">View Report &#8250;</button>
+                            </div>
                         </div>
                     </div>
                     
@@ -5674,6 +5817,12 @@
                     <div id="clinicPerformanceReportPanel" class="report-panel cpr-panel">
                         <!-- Rendered entirely by JS -->
                         <div id="cprContent"></div>
+                    </div>
+
+                    <!-- Monthly Billing Report Panel -->
+                    <div id="monthlyBillingReportPanel" class="report-panel mbr-panel">
+                        <!-- Rendered entirely by JS -->
+                        <div id="mbrContent"></div>
                     </div>
 
                 </div>
@@ -7972,6 +8121,7 @@
             document.getElementById('productReportPanel').classList.remove('active');
             document.getElementById('multiProductReportPanel').classList.remove('active');
             document.getElementById('clinicPerformanceReportPanel').classList.remove('active');
+            document.getElementById('monthlyBillingReportPanel').classList.remove('active');
             // Reset tab styles
             document.getElementById('maintenanceReportSubTab').classList.remove('active');
             document.getElementById('cloudBackupReportSubTab').classList.remove('active');
@@ -7980,6 +8130,7 @@
             document.getElementById('productReportSubTab').classList.remove('active');
             document.getElementById('multiProductReportSubTab').classList.remove('active');
             document.getElementById('clinicPerformanceReportSubTab').classList.remove('active');
+            document.getElementById('monthlyBillingReportSubTab').classList.remove('active');
             // Show Available Reports section
             const availSection = document.getElementById('availableReportsSection');
             if (availSection) availSection.style.display = 'block';
@@ -7998,6 +8149,7 @@
             document.getElementById('productReportPanel').classList.remove('active');
             document.getElementById('multiProductReportPanel').classList.remove('active');
             document.getElementById('clinicPerformanceReportPanel').classList.remove('active');
+            document.getElementById('monthlyBillingReportPanel').classList.remove('active');
             
             // Reset tab styles
             document.getElementById('maintenanceReportSubTab').classList.remove('active');
@@ -8007,6 +8159,7 @@
             document.getElementById('productReportSubTab').classList.remove('active');
             document.getElementById('multiProductReportSubTab').classList.remove('active');
             document.getElementById('clinicPerformanceReportSubTab').classList.remove('active');
+            document.getElementById('monthlyBillingReportSubTab').classList.remove('active');
             
             // Show selected panel
             if (panelId === 'maintenanceReport') {
@@ -8054,6 +8207,13 @@
                     await refreshTableFromSupabase();
                 }
                 renderClinicPerformanceReport();
+            } else if (panelId === 'monthlyBillingReport') {
+                document.getElementById('monthlyBillingReportPanel').classList.add('active');
+                document.getElementById('monthlyBillingReportSubTab').classList.add('active');
+                if (crmData.length === 0) {
+                    await refreshTableFromSupabase();
+                }
+                renderMonthlyBillingReport();
             }
             setTimeout(updateTableContainerOverflow, 100);
         }
@@ -15214,22 +15374,29 @@ async function exportActivityLog() {
         }
 
         function computeMTNCatData() {
-            const result = { X: 0, A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, all: [] };
+            const result = { X: 0, A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, U: 0, N: 0, all: [] };
             if (!crmData || crmData.length === 0) return result;
             crmData.forEach(row => {
                 const cat = getMTNCategory(row);
                 const status = getMTNStatus(row);
                 const mtnEndDate = parseDateToJs(row['CMS/MHIS MTN END DATE']);
+                const isExpiredUnreachable = String(row['RENEWAL STATUS 2'] || '').trim().toLowerCase() === 'expired-unreachable';
+                // Expired-unreachable customers belong only to the Expired Unreachable card.
+                let effectiveCat = cat;
+                if (isExpiredUnreachable && (cat === 'B' || !cat)) effectiveCat = 'U';
+                else if (!cat) effectiveCat = 'N';
                 result.X++;
-                const enriched = { ...row, _category: cat, _mtnStatus: status, _mtnEndDate: mtnEndDate };
+                const enriched = { ...row, _category: effectiveCat, _mtnStatus: status, _mtnEndDate: mtnEndDate, _isExpiredUnreachable: isExpiredUnreachable };
                 result.all.push(enriched);
-                if (cat === 'A') result.A++;
-                else if (cat === 'B') result.B++;
-                else if (cat === 'C') result.C++;
-                else if (cat === 'D') result.D++;
-                else if (cat === 'E') result.E++;
-                else if (cat === 'F') result.F++;
-                else if (cat === 'G') result.G++;
+                if (effectiveCat === 'A') result.A++;
+                else if (effectiveCat === 'B') result.B++;
+                else if (effectiveCat === 'C') result.C++;
+                else if (effectiveCat === 'D') result.D++;
+                else if (effectiveCat === 'E') result.E++;
+                else if (effectiveCat === 'F') result.F++;
+                else if (effectiveCat === 'G') result.G++;
+                else if (effectiveCat === 'N') result.N++;
+                if (isExpiredUnreachable) result.U++;
             });
             return result;
         }
@@ -15866,6 +16033,400 @@ async function exportActivityLog() {
             XLSX.writeFile(wb, fn);
         }
 
+        // ============================================================
+        // MONTHLY BILLING REPORT (Simple)
+        // - Built from the MTN Categorized customer list (computeMTNCatData is reused read-only;
+        //   the MTN Categorized report itself is not modified).
+        // - Filters: Billing Month only, Active / Expired tick boxes, M1G / Dealer.
+        // - Billing Month = month of CMS/MHIS MTN END DATE (any year): selecting May lists every
+        //   customer whose MTN ends in May (upcoming renewals and already expired).
+        // - Active = Active MTN category ('A'); Expired = Expired but Still Using category ('B'),
+        //   same maintenance categories as MTN Categorized.
+        // ============================================================
+
+        const MBR_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+        // Manual monthly billing template columns (same order as the Excel template)
+        const MBR_COLUMNS = [
+            { key: 'ACCT NO', label: 'ACCT NO' },
+            { key: 'CLINIC NAME', label: 'CLINIC NAME' },
+            { key: 'M1G/ DEALER CASE', label: 'M1G/ DEALER CASE' },
+            { key: 'PRODUCT', label: 'PRODUCT' },
+            { key: 'RENEWAL STATUS 2', label: 'RENEWAL STATUS 2' },
+            { key: 'CMS/MHIS MTN START DATE', label: 'CMS MTN START DATE' },
+            { key: 'CMS/MHIS MTN END DATE', label: 'CMS MTN END DATE' },
+            { key: 'PC TOTAL', label: 'PC TOTAL' },
+            { key: 'CLOUD START DATE', label: 'CLOUD START DATE' },
+            { key: 'CLOUD END DATE', label: 'CLOUD END DATE' },
+            { key: 'CLOUD TERMINATION DATE', label: 'CLOUD TERMINATION DATE' },
+            { key: 'E-INVOICE STATUS', label: 'E-INVOICE STATUS' },
+            { key: 'WHATSAPP STATUS', label: 'WHATSAPP STATUS' }
+        ];
+        const MBR_DATE_FIELDS = new Set(['CMS/MHIS MTN START DATE', 'CMS/MHIS MTN END DATE', 'CLOUD START DATE', 'CLOUD END DATE', 'CLOUD TERMINATION DATE']);
+        const MBR_DEALER_NAMES = ['CENTRICORE', 'DPTA', 'PUSPA', 'KS IT', 'MAC SOFT', 'MAXWELL', 'SMARTCOM', 'TK'];
+
+        let mbrMonth = new Date().getMonth() + 1;
+        let mbrShowActive = true;
+        let mbrShowExpired = true;
+        let mbrDealerFilter = '';
+        let mbrPageSize = 10;
+        let mbrActivePage = 1;
+        let mbrExpiredPage = 1;
+        let mbrActiveRows = [];
+        let mbrExpiredRows = [];
+
+        function mbrAttr(value) {
+            return escapeHtml(String(value)).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Month-only filter: billing month = month of CMS/MHIS MTN END DATE (any year)
+        function mbrResolvePeriod(month) {
+            return { month, monthName: MBR_MONTHS[month - 1] };
+        }
+
+        function mbrFormatCell(row, col) {
+            const raw = row[col.key];
+            if (raw === null || raw === undefined || String(raw).trim() === '') return '';
+            if (MBR_DATE_FIELDS.has(col.key)) {
+                const formatted = formatExcelDate(raw);
+                return formatted === null || formatted === undefined ? '' : String(formatted).trim();
+            }
+            return String(raw).trim();
+        }
+
+        // Reuse the MTN Categorized dataset (read-only): keep Active MTN ('A') and Expired but
+        // Still Using ('B') rows whose CMS/MHIS MTN END DATE falls in the selected billing month
+        function mbrBuildLists(month, dealerFilter) {
+            const period = mbrResolvePeriod(month);
+            const active = [];
+            const expired = [];
+            const baseRows = (typeof crmData !== 'undefined' && crmData && crmData.length) ? computeMTNCatData().all : [];
+            baseRows.forEach(row => {
+                if (row._category !== 'A' && row._category !== 'B') return;
+                if (dealerFilter) {
+                    const dealer = String(row['M1G/ DEALER CASE'] || '').trim().toUpperCase();
+                    if (dealerFilter === 'M1G') {
+                        if (!dealer.includes('M1G')) return;
+                    } else if (dealerFilter === 'Dealers') {
+                        if (!MBR_DEALER_NAMES.includes(dealer)) return;
+                    }
+                }
+                const endDate = row._mtnEndDate || parseDateToJs(row['CMS/MHIS MTN END DATE']);
+                if (!endDate || (endDate.getMonth() + 1) !== period.month) return;
+                if (row._category === 'A') active.push(row);
+                else expired.push(row);
+            });
+            const byClinic = (a, b) =>
+                String(a['CLINIC NAME'] || '').localeCompare(String(b['CLINIC NAME'] || '')) ||
+                String(a['ACCT NO'] || '').localeCompare(String(b['ACCT NO'] || ''));
+            active.sort(byClinic);
+            expired.sort(byClinic);
+            return { period, active, expired };
+        }
+
+        function mbrGetPeriodLabel(period) {
+            return `${period.monthName}`;
+        }
+
+        function mbrFmtRefDate(d) {
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        function renderMonthlyBillingReport() {
+            const container = document.getElementById('mbrContent');
+            if (!container) return;
+            if (!mbrMonth) mbrMonth = new Date().getMonth() + 1;
+            mbrActivePage = 1;
+            mbrExpiredPage = 1;
+
+            const monthOptions = MBR_MONTHS.map((m, i) => `<option value="${i + 1}" ${mbrMonth === i + 1 ? 'selected' : ''}>${m}</option>`).join('');
+            container.innerHTML = `
+                <div class="mbr-header">
+                    <div class="mbr-header-left">
+                        <button class="mbr-back-btn" onclick="backToAvailableReports()" title="Back to Reports">&#8592;</button>
+                        <div>
+                            <h2>&#128197; Monthly Billing Report</h2>
+                            <p>Monthly customer billing list from the MTN categorized records &mdash; customers whose MTN ends in the selected billing month, split into active / expired and filterable by M1G / dealer.</p>
+                        </div>
+                    </div>
+                    <div class="mbr-header-actions">
+                        <button class="mbr-btn mbr-btn-export" onclick="mbrExportExcel()">&#128190; Export to Excel</button>
+                    </div>
+                </div>
+
+                <div class="mbr-filters">
+                    <div class="mbr-filter-group">
+                        <label>Billing Month</label>
+                        <select class="mbr-filter-select" id="mbrMonthFilter" onchange="mbrOnMonthChange(this.value)">
+                            ${monthOptions}
+                        </select>
+                    </div>
+                    <div class="mbr-filter-group">
+                        <label>M1G / Dealer</label>
+                        <select class="mbr-filter-select" id="mbrDealerFilter" onchange="mbrOnDealerChange(this.value)">
+                            <option value="" ${mbrDealerFilter === '' ? 'selected' : ''}>All M1G / Dealer</option>
+                            <option value="M1G" ${mbrDealerFilter === 'M1G' ? 'selected' : ''}>M1G</option>
+                            <option value="Dealers" ${mbrDealerFilter === 'Dealers' ? 'selected' : ''}>Dealers</option>
+                        </select>
+                    </div>
+                    <div class="mbr-filter-group" style="flex:1;min-width:300px;">
+                        <label>Customer Status (tick the box to show)</label>
+                        <div class="mbr-box-row" id="mbrStatusBoxes"></div>
+                    </div>
+                    <div class="mbr-filter-actions">
+                        <button class="mbr-btn mbr-btn-outline" onclick="mbrResetFilters()">&#8635; Reset</button>
+                    </div>
+                </div>
+
+                <div class="mbr-info" id="mbrInfoNote"></div>
+                <div id="mbrActiveSection"></div>
+                <div id="mbrExpiredSection"></div>
+            `;
+            mbrApplyFilters();
+        }
+
+        function mbrOnMonthChange(value) {
+            mbrMonth = parseInt(value, 10) || new Date().getMonth() + 1;
+            mbrActivePage = 1;
+            mbrExpiredPage = 1;
+            mbrApplyFilters();
+        }
+
+        function mbrOnDealerChange(value) {
+            mbrDealerFilter = value || '';
+            mbrActivePage = 1;
+            mbrExpiredPage = 1;
+            mbrApplyFilters();
+        }
+
+        function mbrToggleStatus(group, checked) {
+            if (group === 'active') mbrShowActive = !!checked;
+            else mbrShowExpired = !!checked;
+            mbrActivePage = 1;
+            mbrExpiredPage = 1;
+            mbrApplyFilters();
+        }
+
+        function mbrResetFilters() {
+            mbrMonth = new Date().getMonth() + 1;
+            mbrDealerFilter = '';
+            mbrShowActive = true;
+            mbrShowExpired = true;
+            renderMonthlyBillingReport();
+        }
+
+        function mbrApplyFilters() {
+            const result = mbrBuildLists(mbrMonth, mbrDealerFilter);
+            mbrActiveRows = result.active;
+            mbrExpiredRows = result.expired;
+            const period = result.period;
+
+            const boxes = document.getElementById('mbrStatusBoxes');
+            if (boxes) {
+                boxes.innerHTML = `
+                    <label class="mbr-box ${mbrShowActive ? 'active-selected' : ''}">
+                        <input type="checkbox" id="mbrActiveBox" ${mbrShowActive ? 'checked' : ''} onchange="mbrToggleStatus('active', this.checked)">
+                        <span class="mbr-box-icon">&#9989;</span>
+                        <span><span class="mbr-box-count">${mbrActiveRows.length.toLocaleString()}</span><span class="mbr-box-label">Active Customers</span></span>
+                    </label>
+                    <label class="mbr-box ${mbrShowExpired ? 'expired-selected' : ''}">
+                        <input type="checkbox" id="mbrExpiredBox" ${mbrShowExpired ? 'checked' : ''} onchange="mbrToggleStatus('expired', this.checked)">
+                        <span class="mbr-box-icon">&#9888;&#65039;</span>
+                        <span><span class="mbr-box-count">${mbrExpiredRows.length.toLocaleString()}</span><span class="mbr-box-label">Expired Customers</span></span>
+                    </label>
+                `;
+            }
+
+            const note = document.getElementById('mbrInfoNote');
+            if (note) {
+                const dealerLabel = mbrDealerFilter === 'M1G' ? 'M1G' : (mbrDealerFilter === 'Dealers' ? 'Dealers' : 'All M1G / Dealer');
+                note.innerHTML = `<strong>Billing Month:</strong> ${period.monthName} &nbsp;|&nbsp; <strong>Showing:</strong> customers whose CMS MTN End Date is in ${period.monthName} (any year) &nbsp;|&nbsp; <strong>Status as of:</strong> ${mbrFmtRefDate(new Date())} &nbsp;|&nbsp; <strong>M1G / Dealer:</strong> ${dealerLabel} &nbsp;|&nbsp; Active = MTN still valid &middot; Expired = MTN expired but customer still using`;
+            }
+
+            mbrRenderGroup('active', mbrActiveRows, mbrShowActive);
+            mbrRenderGroup('expired', mbrExpiredRows, mbrShowExpired);
+        }
+
+        function mbrRenderGroup(group, rows, visible) {
+            const el = document.getElementById(group === 'active' ? 'mbrActiveSection' : 'mbrExpiredSection');
+            if (!el) return;
+            if (!visible) {
+                el.innerHTML = '';
+                return;
+            }
+            const isActive = group === 'active';
+            const title = isActive ? 'Active Customers' : 'Expired Customers';
+            const total = rows.length;
+            const totalPages = Math.max(1, Math.ceil(total / mbrPageSize));
+            let currentPage = isActive ? mbrActivePage : mbrExpiredPage;
+            currentPage = Math.min(Math.max(1, currentPage), totalPages);
+            if (isActive) mbrActivePage = currentPage; else mbrExpiredPage = currentPage;
+            const start = (currentPage - 1) * mbrPageSize;
+            const pageRows = rows.slice(start, start + mbrPageSize);
+
+            const head = MBR_COLUMNS.map(c => `<th>${c.label}</th>`).join('');
+            let body;
+            if (pageRows.length === 0) {
+                body = `<tr><td colspan="${MBR_COLUMNS.length}" style="text-align:center;padding:36px;color:#9ca3af;">No ${isActive ? 'active' : 'expired'} customers for this month.</td></tr>`;
+            } else {
+                body = pageRows.map(row => {
+                    const idAttr = mbrAttr(row.id || '');
+                    const cells = MBR_COLUMNS.map(col => {
+                        const val = mbrFormatCell(row, col);
+                        if (col.key === 'ACCT NO' || col.key === 'CLINIC NAME') {
+                            return `<td><span class="mbr-link" onclick="viewRowDetails('${idAttr}')">${escapeHtml(val) || '-'}</span></td>`;
+                        }
+                        return `<td>${escapeHtml(val) || '-'}</td>`;
+                    }).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+            }
+
+            let pageButtons = '';
+            const maxVisible = 5;
+            let sp = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let ep = Math.min(totalPages, sp + maxVisible - 1);
+            if (ep - sp < maxVisible - 1) sp = Math.max(1, ep - maxVisible + 1);
+            for (let i = sp; i <= ep; i++) {
+                pageButtons += `<button type="button" class="mbr-page-btn ${i === currentPage ? 'active' : ''}" onclick="mbrGoPage('${group}', ${i})">${i}</button>`;
+            }
+
+            el.innerHTML = `
+                <div class="mbr-section ${group}">
+                    <div class="mbr-section-header">
+                        <h3 class="mbr-section-title"><span class="mbr-dot"></span>${title} <span class="mbr-section-count">${total.toLocaleString()}</span></h3>
+                        <div class="mbr-section-actions">
+                            <span class="mbr-page-info">${total > 0 ? `Showing ${start + 1} to ${Math.min(start + mbrPageSize, total)} of ${total.toLocaleString()} records` : 'No records'}</span>
+                            <select class="mbr-rows-select" onchange="mbrSetPageSize(this.value)">
+                                ${[10, 25, 50, 100].map(n => `<option value="${n}" ${mbrPageSize === n ? 'selected' : ''}>${n} rows</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mbr-table-scroll">
+                        <table class="mbr-table">
+                            <thead><tr>${head}</tr></thead>
+                            <tbody>${body}</tbody>
+                        </table>
+                    </div>
+                    ${total > 0 ? `
+                    <div class="mbr-pagination">
+                        <span class="mbr-page-info">Page ${currentPage} of ${totalPages}</span>
+                        <div class="mbr-page-btns">
+                            <button type="button" class="mbr-page-btn" onclick="mbrGoPage('${group}', 1)" ${currentPage === 1 ? 'disabled' : ''}>First</button>
+                            <button type="button" class="mbr-page-btn" onclick="mbrGoPage('${group}', ${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+                            ${pageButtons}
+                            <button type="button" class="mbr-page-btn" onclick="mbrGoPage('${group}', ${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+                            <button type="button" class="mbr-page-btn" onclick="mbrGoPage('${group}', ${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>Last</button>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        function mbrGoPage(group, page) {
+            if (group === 'active') mbrActivePage = page;
+            else mbrExpiredPage = page;
+            mbrApplyFilters();
+        }
+
+        function mbrSetPageSize(size) {
+            const n = parseInt(size, 10);
+            mbrPageSize = [10, 25, 50, 100].includes(n) ? n : 10;
+            mbrActivePage = 1;
+            mbrExpiredPage = 1;
+            mbrApplyFilters();
+        }
+
+        function mbrBuildSheet(rows, groupLabel, periodLabel, dealerLabel) {
+            const colCount = MBR_COLUMNS.length;
+            const lastCol = colCount - 1;
+            const borderSide = { style: 'thin', color: { rgb: 'D1D5DB' } };
+            const thinBorder = { top: borderSide, bottom: borderSide, left: borderSide, right: borderSide };
+            const aoa = [];
+            aoa.push([`MEDEXONE GLOBAL - MONTHLY BILLING REPORT - ${groupLabel.toUpperCase()} - ${periodLabel.toUpperCase()}`]);
+            aoa.push([`M1G / Dealer: ${dealerLabel}   |   Records: ${rows.length}`]);
+            aoa.push(MBR_COLUMNS.map(c => c.label));
+            rows.forEach(r => {
+                aoa.push(MBR_COLUMNS.map(c => {
+                    const v = mbrFormatCell(r, c);
+                    if (c.key === 'PC TOTAL') {
+                        const n = parseInt(String(v).replace(/[^\d-]/g, ''), 10);
+                        return isNaN(n) ? (v || '') : n;
+                    }
+                    return v;
+                }));
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const headerRowIdx = 2;
+            const dataEnd = aoa.length - 1;
+            for (let c = 0; c <= lastCol; c++) {
+                const t = XLSX.utils.encode_cell({ r: 0, c });
+                if (ws[t]) ws[t].s = { font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: '1E3A8A' } }, alignment: { horizontal: 'left', vertical: 'center' } };
+                const i = XLSX.utils.encode_cell({ r: 1, c });
+                if (ws[i]) ws[i].s = { font: { name: 'Calibri', sz: 10, color: { rgb: '475569' } }, alignment: { horizontal: 'left', vertical: 'center' } };
+                const h = XLSX.utils.encode_cell({ r: headerRowIdx, c });
+                if (ws[h]) ws[h].s = {
+                    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                    fill: { patternType: 'solid', fgColor: { rgb: '1E293B' } },
+                    alignment: { horizontal: 'left', vertical: 'center' },
+                    border: thinBorder
+                };
+            }
+            for (let r = headerRowIdx + 1; r <= dataEnd; r++) {
+                for (let c = 0; c <= lastCol; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+                    ws[addr].s = {
+                        font: { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } },
+                        alignment: { horizontal: c === 7 ? 'right' : 'left', vertical: 'center' },
+                        border: thinBorder
+                    };
+                    if (c === 7 && ws[addr].t === 'n') ws[addr].z = '0';
+                }
+            }
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } }
+            ];
+            ws['!cols'] = [
+                { wch: 12 }, { wch: 38 }, { wch: 18 }, { wch: 12 }, { wch: 18 }, { wch: 17 }, { wch: 17 },
+                { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 20 }, { wch: 16 }, { wch: 16 }
+            ];
+            ws['!rows'] = [{ hpt: 24 }, { hpt: 18 }, { hpt: 28 }];
+            if (rows.length > 0) {
+                ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: headerRowIdx, c: 0 }, e: { r: dataEnd, c: lastCol } }) };
+            }
+            return ws;
+        }
+
+        function mbrExportExcel() {
+            try {
+                const result = mbrBuildLists(mbrMonth, mbrDealerFilter);
+                const active = mbrShowActive ? result.active : [];
+                const expired = mbrShowExpired ? result.expired : [];
+                if (active.length === 0 && expired.length === 0) {
+                    showToast('No records to export for the selected filters.', 'warning');
+                    return;
+                }
+                const period = result.period;
+                const periodLabel = mbrGetPeriodLabel(period);
+                const dealerLabel = mbrDealerFilter === 'M1G' ? 'M1G' : (mbrDealerFilter === 'Dealers' ? 'Dealers' : 'All M1G / Dealer');
+                const wb = XLSX.utils.book_new();
+                if (active.length > 0) {
+                    XLSX.utils.book_append_sheet(wb, mbrBuildSheet(active, 'Active Customers', periodLabel, dealerLabel), 'Active Customers');
+                }
+                if (expired.length > 0) {
+                    XLSX.utils.book_append_sheet(wb, mbrBuildSheet(expired, 'Expired Customers', periodLabel, dealerLabel), 'Expired Customers');
+                }
+                const dealerSuffix = mbrDealerFilter ? `_${mbrDealerFilter}` : '';
+                XLSX.writeFile(wb, `Monthly_Billing_Report_${period.monthName}${dealerSuffix}.xlsx`);
+            } catch (err) {
+                console.error('[Monthly Billing Report] Export failed:', err);
+                showToast('Export failed: ' + (err && err.message ? err.message : err), 'error');
+            }
+        }
+
         function renderMultiProductReport() {
             mprCurrentPage = 1;
             mprExpandedRow = null;
@@ -16458,7 +17019,9 @@ async function exportActivityLog() {
                 { key: 'D', title: 'ClaimEX Only', desc: 'Subscribe to ClaimEX only', icon: '&#128196;', color: 'purple' },
                 { key: 'F', title: 'GFLEX Only', desc: 'Subscribe to GFLEX only', icon: '&#128208;', color: 'teal' },
                 { key: 'E', title: 'Closed Down/Terminated', desc: 'Closed down or cancelled', icon: '&#128683;', color: 'red' },
-                { key: 'G', title: 'Changed Provider', desc: 'Changed to another provider', icon: '&#128260;', color: 'rose' }
+                { key: 'G', title: 'Changed Provider', desc: 'Changed to another provider', icon: '&#128260;', color: 'rose' },
+                { key: 'U', title: 'Expired Unreachable', desc: 'Renewal status marked Expired-unreachable', icon: '&#128222;', color: 'indigo' },
+                { key: 'N', title: 'Uncategorized / No MTN Category', desc: 'No MTN category assigned', icon: '&#128194;', color: 'slate' }
             ];
             container.innerHTML = cards.map(c => {
                 const activeClass = mtnCatCurrentFilter === c.key ? 'active' : '';
@@ -16495,7 +17058,13 @@ async function exportActivityLog() {
             const search = (document.getElementById('mtnCatSearch')?.value || '').toLowerCase().trim();
             const dealerFilterVal = mtnCatDealerFilter || (document.getElementById('mtnCatDealerFilter')?.value || '');
             mtnCatFilteredData = computeMTNCatData().all.filter(row => {
-                if (mtnCatCurrentFilter && row._category !== mtnCatCurrentFilter) return false;
+                if (mtnCatCurrentFilter) {
+                    if (mtnCatCurrentFilter === 'U') {
+                        if (!row._isExpiredUnreachable) return false;
+                    } else if (row._category !== mtnCatCurrentFilter) {
+                        return false;
+                    }
+                }
                 if (search) {
                     const haystack = [row['ACCT NO'], row['CLINIC NAME'], row['PRODUCT TYPE'],
                         row['RENEWAL STATUS 2'], row['M1G/ DEALER CASE'], row['Contact Name'],
@@ -16704,6 +17273,8 @@ async function exportActivityLog() {
                             <option value="F" ${mtnCatCurrentFilter === 'F' ? 'selected' : ''}>GFLEX Only</option>
                             <option value="E" ${mtnCatCurrentFilter === 'E' ? 'selected' : ''}>Closed Down/Terminated</option>
                             <option value="G" ${mtnCatCurrentFilter === 'G' ? 'selected' : ''}>Changed Provider</option>
+                            <option value="U" ${mtnCatCurrentFilter === 'U' ? 'selected' : ''}>Expired Unreachable</option>
+                                                        <option value="N" ${mtnCatCurrentFilter === 'N' ? 'selected' : ''}>Uncategorized / No MTN Category</option>
                         </select>
                         <button class="btn btn-outline btn-sm" onclick="exportMTNCatExcel()">Export Excel</button>
                         <button class="btn btn-outline btn-sm" onclick="exportMTNCatPDF()">Export PDF</button>
@@ -16763,7 +17334,7 @@ async function exportActivityLog() {
         }
 
         function getMTNCatFilterLabel(cat) {
-            const labels = { X: 'Total Customer Base', A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider' };
+            const labels = { X: 'Total Customer Base', A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider', U: 'Expired Unreachable', N: 'Uncategorized / No MTN Category' };
             return labels[cat] || 'All Customers';
         }
 
@@ -16812,7 +17383,7 @@ async function exportActivityLog() {
             if (mtnCatFilteredData.length === 0) { alert('No data to export.'); return; }
             const rows = mtnCatFilteredData.map(r => {
                 const fmt = d => d ? `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}` : '';
-                const labels = { A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider' };
+                const labels = { A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider', U: 'Expired Unreachable', N: 'Uncategorized / No MTN Category' };
                 return {
                     'Customer Code': r['ACCT NO'] || '', 'Customer Name': r['CLINIC NAME'] || '',
                     'Product Type': r['PRODUCT TYPE'] || '', 'MTN Status': r._mtnStatus.label,
@@ -16833,7 +17404,7 @@ async function exportActivityLog() {
             if (mtnCatFilteredData.length === 0) { alert('No data to export.'); return; }
 
             const fmt = d => d ? `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}` : '-';
-            const labels = { A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider' };
+            const labels = { A: 'Active MTN', B: 'Expired but Still Using', C: 'Refused Renewal', D: 'ClaimEX Only', F: 'GFLEX Only', E: 'Closed Down/Terminated', G: 'Changed Provider', U: 'Expired Unreachable', N: 'Uncategorized / No MTN Category' };
 
             const data = mtnCatFilteredData.map(r => ({
                 'ACCT NO': r['ACCT NO'] || '',
