@@ -5017,6 +5017,7 @@
             background: #fff; color: #334155; min-width: 160px;
         }
         .mbr-filter-select:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+        
         .mbr-filter-actions { display: flex; gap: 8px; align-items: flex-end; margin-left: auto; }
 
         .mbr-box-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -5708,7 +5709,7 @@
                                 <div class="report-card-desc">Simple monthly customer billing list combined from the MTN categorized records, split into active and expired customers.</div>
                                 <ul class="report-card-features">
                                     <li>Active &amp; Expired Customer List</li>
-                                    <li>Filter by Billing Month</li>
+                                    <li>Filter by Billing Month (any year)</li>
                                     <li>M1G / Dealer Filter</li>
                                     <li>Export to Excel (.xlsx)</li>
                                 </ul>
@@ -16037,9 +16038,9 @@ async function exportActivityLog() {
         // MONTHLY BILLING REPORT (Simple)
         // - Built from the MTN Categorized customer list (computeMTNCatData is reused read-only;
         //   the MTN Categorized report itself is not modified).
-        // - Filters: Billing Month only, Active / Expired tick boxes, M1G / Dealer.
-        // - Billing Month = month of CMS/MHIS MTN END DATE in the current year: selecting May lists
-        //   customers whose MTN ends in May of the current year (upcoming renewals and already expired).
+        // - Filters: Billing Month (any year), Active / Expired tick boxes, M1G / Dealer.
+        // - Billing Month = month of CMS/MHIS MTN END DATE regardless of year: selecting May lists
+        //   customers whose MTN ends in May of any year (upcoming renewals and already expired).
         // - Active = Active MTN category ('A'); Expired = Expired but Still Using category ('B'),
         //   same maintenance categories as MTN Categorized.
         // ============================================================
@@ -16079,9 +16080,9 @@ async function exportActivityLog() {
             return escapeHtml(String(value)).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // Month-only filter: billing month = month of CMS/MHIS MTN END DATE in the current year
+        // Month filter: billing month = month of CMS/MHIS MTN END DATE, matched across any year.
         function mbrResolvePeriod(month) {
-            return { month, year: new Date().getFullYear(), monthName: MBR_MONTHS[month - 1] };
+            return { month, monthName: MBR_MONTHS[month - 1] };
         }
 
         function mbrFormatCell(row, col) {
@@ -16095,7 +16096,7 @@ async function exportActivityLog() {
         }
 
         // Reuse the MTN Categorized dataset (read-only): keep Active MTN ('A') and Expired but
-        // Still Using ('B') rows whose CMS/MHIS MTN END DATE falls in the selected billing month
+        // Still Using ('B') rows whose CMS/MHIS MTN END DATE falls in the selected billing month (any year)
         function mbrBuildLists(month, dealerFilter) {
             const period = mbrResolvePeriod(month);
             const active = [];
@@ -16112,7 +16113,7 @@ async function exportActivityLog() {
                     }
                 }
                 const endDate = row._mtnEndDate || parseDateToJs(row['CMS/MHIS MTN END DATE']);
-                if (!endDate || (endDate.getMonth() + 1) !== period.month || endDate.getFullYear() !== period.year) return;
+                if (!endDate || (endDate.getMonth() + 1) !== period.month) return;
                 if (row._category === 'A') active.push(row);
                 else expired.push(row);
             });
@@ -16125,7 +16126,7 @@ async function exportActivityLog() {
         }
 
         function mbrGetPeriodLabel(period) {
-            return `${period.monthName} ${period.year}`;
+            return `${period.monthName} (all years)`;
         }
 
         function mbrFmtRefDate(d) {
@@ -16146,7 +16147,7 @@ async function exportActivityLog() {
                         <button class="mbr-back-btn" onclick="backToAvailableReports()" title="Back to Reports">&#8592;</button>
                         <div>
                             <h2>&#128197; Monthly Billing Report</h2>
-                            <p>Monthly customer billing list from the MTN categorized records &mdash; customers whose MTN ends in the selected billing month of the current year, split into active / expired and filterable by M1G / dealer.</p>
+                            <p>Monthly customer billing list from the MTN categorized records &mdash; customers whose MTN ends in the selected billing month (any year), split into active / expired and filterable by M1G / dealer.</p>
                         </div>
                     </div>
                     <div class="mbr-header-actions">
@@ -16240,7 +16241,7 @@ async function exportActivityLog() {
             const note = document.getElementById('mbrInfoNote');
             if (note) {
                 const dealerLabel = mbrDealerFilter === 'M1G' ? 'M1G' : (mbrDealerFilter === 'Dealers' ? 'Dealers' : 'All M1G / Dealer');
-                note.innerHTML = `<strong>Billing Month:</strong> ${period.monthName} ${period.year} &nbsp;|&nbsp; <strong>Showing:</strong> customers whose CMS MTN End Date is in ${period.monthName} ${period.year} &nbsp;|&nbsp; <strong>Status as of:</strong> ${mbrFmtRefDate(new Date())} &nbsp;|&nbsp; <strong>M1G / Dealer:</strong> ${dealerLabel} &nbsp;|&nbsp; Active = MTN still valid &middot; Expired = MTN expired but customer still using`;
+                note.innerHTML = `<strong>Billing Month:</strong> ${period.monthName} (all years) &nbsp;|&nbsp; <strong>Showing:</strong> customers whose CMS MTN End Date falls in ${period.monthName} (any year) &nbsp;|&nbsp; <strong>Status as of:</strong> ${mbrFmtRefDate(new Date())} &nbsp;|&nbsp; <strong>M1G / Dealer:</strong> ${dealerLabel} &nbsp;|&nbsp; Active = MTN still valid &middot; Expired = MTN expired but customer still using`;
             }
 
             mbrRenderGroup('active', mbrActiveRows, mbrShowActive);
@@ -16420,7 +16421,7 @@ async function exportActivityLog() {
                     XLSX.utils.book_append_sheet(wb, mbrBuildSheet(expired, 'Expired Customers', periodLabel, dealerLabel), 'Expired Customers');
                 }
                 const dealerSuffix = mbrDealerFilter ? `_${mbrDealerFilter}` : '';
-                XLSX.writeFile(wb, `Monthly_Billing_Report_${period.monthName}_${period.year}${dealerSuffix}.xlsx`);
+                XLSX.writeFile(wb, `Monthly_Billing_Report_${period.monthName}${dealerSuffix}.xlsx`);
             } catch (err) {
                 console.error('[Monthly Billing Report] Export failed:', err);
                 showToast('Export failed: ' + (err && err.message ? err.message : err), 'error');
