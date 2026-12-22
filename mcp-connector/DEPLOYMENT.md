@@ -1,6 +1,6 @@
 # Deployment
 
-**Current deployment status: NOT DEPLOYED.** No production database changes, Vercel deployments, or CRM modifications have been made. This package exists only as new connector files on the local branch `feature/readonly-crm-mcp`. The steps below are the proposed production changes and require owner approval before execution.
+**Current deployment status: NOT DEPLOYED — local-only pilot.** No production database changes, Vercel deployments, hosted endpoint, OAuth service or CRM modifications have been made. This package exists as transferable local source in `Medexone_CRM_Connector_Handover.zip` (extract `mcp-connector/`) and on the build machine branch `feature/readonly-crm-mcp`. The steps below are the proposed production changes and require owner approval before execution. No hosted endpoint is proposed for this handover.
 
 ## 1. Proposed production changes (new objects only)
 
@@ -12,7 +12,7 @@
    - `medexone_mcp.change_events`
 3. Run `sql/003_verify_readonly_setup.sql` and confirm every check returns `PASS`.
 4. Enable login and set a password for `medexone_crm_mcp_ro` interactively in the owner console (never in a file or chat).
-5. Install this connector locally on the approved machine (`C:\Users\N6745\Music\Cloud\crm-system\mcp-connector`) and configure a protected local env/secret store with the read-only connection string.
+5. Extract `Medexone_CRM_Connector_Handover.zip` and install this connector locally on the approved machine (example: extract to `C:\Medexone` so the connector is at `C:\Medexone\mcp-connector`; do not assume the build-machine path exists on the target machine) and configure a protected local env/secret store with the read-only connection string. `node_modules` and real `.env` files are not in the zip; run `npm ci` using `package-lock.json`.
 6. Ching configures the Codex client connection (see `CODEX_CONNECTION.md`) and verifies it. Codex connection/verification is outside this implementation assignment.
 
 **No changes** to `public.contacts`, `public.pipeline_stages`, `public.mtn_service_tracking`, `public.audit_log`, existing RLS policies, frontend code, `server.js`, Vercel config/project, Supabase PostgREST exposed schemas, or WhatsApp/tunnel services. `medexone_mcp` must **not** be added to PostgREST exposed schemas. The database must **not** be exposed publicly by this work.
@@ -32,7 +32,7 @@ Perform as the Supabase project/database owner (do not use the CRM anon key or `
 1. Open the approved SQL editor/owner `psql` session against the Medexone project database.
 2. Review and run `sql/001_create_readonly_role.sql`.
 3. Review and run `sql/002_create_readonly_views.sql`.
-4. Run `sql/003_verify_readonly_setup.sql`. Expected: 20 rows, all `status = 'PASS'` (checks cover role flags, read-only defaults, schema/views, grants, write denial, no public base-table access, no `anon`/`authenticated` access, no sensitive columns, no password recorded).
+4. Run `sql/003_verify_readonly_setup.sql`. Expected: all rows `status = 'PASS'` (17 checks covering role flags, read-only defaults, schema/views, grants, write denial, no public base-table access, no `anon`/`authenticated` access, no sensitive columns, no password recorded).
 5. Only after all PASS, enable login and set a strong password in the owner console/SQL editor without saving it into repository files, for example (run interactively and replace the password placeholder through an approved secure secret generator, never chat):
    `ALTER ROLE medexone_crm_mcp_ro LOGIN PASSWORD '<strong-password-from-approved-secret-tool>';`
 6. Retrieve host/port/database details from the Supabase Dashboard connection settings for the Medexone project and create the connection URL shape `postgresql://medexone_crm_mcp_ro:<password>@<db-host>:5432/postgres` inside an approved secret store or protected local env file on the connector machine only.
@@ -43,7 +43,8 @@ Perform as the Supabase project/database owner (do not use the CRM anon key or `
 On the machine that will run Codex/connector (this is also documented in `CODEX_CONNECTION.md`):
 
 ```powershell
-Set-Location 'C:\Users\N6745\Music\Cloud\crm-system\mcp-connector'
+$ConnectorHome = 'C:\Medexone\mcp-connector'
+Set-Location $ConnectorHome
 & 'C:\Program Files\nodejs\npm.cmd' ci
 & 'C:\Program Files\nodejs\npm.cmd' test
 & 'C:\Program Files\nodejs\npm.cmd' run smoke

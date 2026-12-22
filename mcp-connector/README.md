@@ -2,7 +2,7 @@
 
 A portable, standards-compliant **local STDIO MCP server** that exposes narrow, read-only retrieval tools over the Medexone CRM data so a separate Codex client can retrieve CRM records and reconcile them with Xero.
 
-This package is self-contained at `crm-system/mcp-connector` and runs without QoderWork. It does **not** create a chatbot, AI model, vector database, dashboard, or any write path into the CRM.
+This package is self-contained in the `mcp-connector/` folder and runs without QoderWork. For handover to Ching it is transferred as `Medexone_CRM_Connector_Handover.zip`; extract `mcp-connector/` to a local folder and use that path (examples below assume `C:\Medexone\mcp-connector`; adjust to your extraction path). It does **not** create a chatbot, AI model, vector database, dashboard, or any write path into the CRM.
 
 ## Why local STDIO (and not hosted HTTP + OAuth)
 
@@ -31,7 +31,7 @@ This package is self-contained at `crm-system/mcp-connector` and runs without Qo
 PowerShell (this environment does not support `&&`; use `;`):
 
 ```powershell
-Set-Location 'C:\Users\N6745\Music\Cloud\crm-system\mcp-connector'
+Set-Location 'C:\Medexone\mcp-connector'
 & 'C:\Program Files\nodejs\npm.cmd' ci
 & 'C:\Program Files\nodejs\npm.cmd' test
 & 'C:\Program Files\nodejs\npm.cmd' run smoke
@@ -61,9 +61,9 @@ The connector refuses to start if the username/role is not `medexone_crm_mcp_ro`
 
 ## Status and ownership
 
-- Built: connector code, SQL, fixtures, tests and handover docs (local feature branch `feature/readonly-crm-mcp`).
-- Tested: automated fixture suite and MCP protocol smoke pass locally. Live source checks (five-record validation, live reconciliation, live auth/revocation) are **blocked** pending an approved read-only database credential.
-- Deployed: **not deployed**; no production changes have been applied.
-- Codex connection and verification belong to **Ching** and are outside this assignment. This connector is not claimed to be connected in Codex.
+- Built: connector code, SQL, fixtures, tests and handover docs (local feature branch `feature/readonly-crm-mcp`, base commit `23f65f9`). Handover source package: `Medexone_CRM_Connector_Handover.zip` (contains actual source, lockfile, placeholder `.env.example`, docs and synthetic fixture; no `node_modules`, real `.env`, logs or customer data).
+- Tested: AI-run automated fixture/simulated suite (81/81 pass) and MCP protocol smoke (exit 0) pass locally. Live source checks (five-record validation, live reconciliation, live auth/revocation) are **blocked** pending an approved read-only database credential. `TEAM_CHECK.md` was not supplied; independent checks are not complete.
+- Deployed: **not deployed**; no production changes have been applied. Local-only STDIO pilot, no hosted endpoint.
+- Codex connection and verification belong to **Ching** and are outside this assignment. This connector is not claimed to be connected in Codex; do not ask Hazleen or team members to perform Codex setup.
 
-See `HANDOVER.md` for the next operator action and `CODEX_CONNECTION.md` for exact commands.
+See `HANDOVER.md` for the transferable package and next owner/Ching actions and `CODEX_CONNECTION.md` for exact local startup, config, troubleshooting and verification commands.
