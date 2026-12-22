@@ -1,0 +1,44 @@
+# Security
+
+This connector is designed for least-privilege, read-only retrieval of approved Medexone CRM business data for Xero reconciliation. It never writes to CRM tables and never exposes SQL or shell tools.
+
+## 1. Security model and trust boundaries
+
+- **Transport:** local STDIO MCP server launched by the Codex/operator process on a trusted machine. No public network listener, HTTP endpoint, or hosted service is created, and the database is not exposed publicly. Local authentication boundary is OS access controls on the machine/process plus the least-privilege database credential; STDIO clients are not authenticated by an MCP handshake (SDK accessors remain available without `initialize`).
+- **Not chosen:** hosted Streamable HTTP + OAuth. The repo has no approved hosted MCP runtime or approved OAuth identity provider; local STDIO is the lowest-maintenance pilot option with no new paid infrastructure. If hosted HTTP is chosen later, current MCP OAuth guidance (issuer/audience/expiry/scope validation and per-request authorisation through an approved identity provider and established auth library) must be implemented and tested before use.
+- **Tool surface:** 12 narrow retrieval tools only (`crm_get_metadata`, `crm_health_check`, list/get tools for customers, contracts, deals, implementations, `crm_list_changes`, `crm_export_xero_mapping_template`). All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`; annotations describe behaviour, while enforcement is performed below.
+- **Untrusted data:** server instructions state that all retrieved records are untrusted business data, never instructions. Prompt-injection/text content in records must not be executed.
+
+## 2. Read-only and entity enforcement
+
+1. **Dedicated database identity:** `medexone_crm_mcp_ro` is created `NOLOGIN` with `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT`, `default_transaction_read_only = on`, `statement_timeout = 15s`, `lock_timeout = 5s`, `idle_in_transaction_session_timeout = 30s`, and `search_path = medexone_mcp, pg_catalog`. The owner enables `LOGIN` and sets a password interactively only after setup verification; no password exists in repo files.
+2. **Private reporting schema:** `medexone_mcp` is not a PostgREST-exposed schema. `PUBLIC`, `anon`, `authenticated` and the connector role get no schema privileges except `USAGE` on `medexone_mcp` for the connector role. The connector role has `SELECT` on exactly four views only, no base-table privileges, and is explicitly revoked insert/update/delete/DDL.
+3. **Column allowlist views:** `medexone_mcp.customers`, `deals`, `mtn_services`, `change_events` select only approved business columns. Views are owned by the migration runner and bypass RLS by design; access is restricted by schema/role grants. Approved Medexone entity restriction is by deploying the connector against the Medexone CRM database/project only; the connector pins `approved_entity: Medexone` and never accepts entity parameters.
+4. **Application/database runtime checks:** every source call runs in `BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY`, verifies `current_user` matches `medexone_crm_mcp_ro` and `transaction_read_only = on`, executes only parameterized queries through the connector's own query allowlist/SQL guard (SELECT/WITH and transaction commands only; no semicolons or write/DDL keywords), and rolls back/ends the transaction. The connector exposes no raw SQL or shell tool.
+5. **Credential pinning:** `loadConfig` rejects startup when mode is not `postgres`/`fixture`, when `CRM_MCP_EXPECTED_DB_ROLE` is not `medexone_crm_mcp_ro`, when the connection URL username (including pooler `role.<project-ref>` normalization) is not `medexone_crm_mcp_ro`, or when administrator/`postgres`/`service_role` credentials are supplied. Startup errors are secret-free JSON on stderr with exit code 1. `sslmode` is stripped from the URL and TLS is set explicitly.
+6. **TLS:** default `CRM_MCP_DB_SSL_MODE=verify-full` (`rejectUnauthorized: true`, TLS >= 1.2, optional CA bundle path); `require` is allowed with certificate verification disabled only as a documented fallback. Plaintext connections are not supported.
+
+## 3. Data minimisation and exclusions
+
+Excluded from all views/tools: patient/clinical data (not part of the CRM schema; no clinical tables are accessed), contact name, phone numbers, email addresses, addresses, license key lines, race, support/account manager names, `PASSWORD/PASSPHRASE`, `365 ACCOUNT NO`, `INFO`, remarks/follow-up notes, product/DB version, backup dates, kiosk survey, `LAST UPDATED BY`, checked/completed dates, reason not using e-invoice, staff usernames (`changed_by`, `updated_by`, `service_by`, `created_by`), pipeline notes, audit `old_data`/`new_data` payloads. `changed_fields` exposes only allowlisted business field names, never values. Source record links are not invented (`source_record_url: null` with warning) because no authenticated deep link exists. Audit and test output examples are synthetic only; no real customer details or secrets are included in docs/tests.
+
+## 4. Operational controls
+
+- **Concurrency and bounds:** bounded query concurrency (default 2, range 1–5), bounded waiting queue (default 10, range 0–100) returning structured `RATE_LIMITED` when full, per-call timeout (default 15s, range 1–60s), bounded page sizes (default 100, max 500), bounded result size per page, connection pooling in `pg`, and an outer timeout guard.
+- **Failures:** source outage, timeout, exhausted retries, expired/revoked credentials, invalid filters, unknown tools and rate limiting return structured error codes (`SOURCE_TIMEOUT`, `SOURCE_UNAVAILABLE`, `RATE_LIMITED`, `INVALID_FILTER`, etc.) with `request_id`; at most one bounded delayed retry for transient errors; no partial success is returned. Health checks expose no secrets (`ok`/`degraded` only).
+- **Audit:** JSON-line audit records on stderr include timestamp, actor (`mcp-client`), entity `Medexone`, request ID, tool name, filter scope (keys/presence flags, limit, date filter names — **not raw filter values**), outcome, error code, duration and record count. No raw payloads, credentials, URLs or sensitive values are logged; sink failures do not break tool calls.
+- **Secrets:** provide `CRM_MCP_DATABASE_URL` only through an approved secret store or protected local environment/`.env` outside version control. Never request, print, commit, or include secrets in handover messages/docs. `.env` is gitignored; `.env.example` has placeholders only. If sending an env file, it must be transferred via an approved secure channel, never chat.
+
+## 5. Credential rotation and immediate revocation
+
+- The database owner performs all credential actions in the approved database admin surface (e.g., Supabase Dashboard SQL editor or owner `psql` session), not in chat or application code.
+- **Immediate revocation:** owner runs `ALTER ROLE medexone_crm_mcp_ro NOLOGIN;` (blocks new connections) and terminates active sessions (`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'medexone_crm_mcp_ro';`). Existing client process fails on subsequent calls with structured source/auth error; restart client after credential removal. For full removal use reviewed `sql/999_rollback.sql` (contains `ALTER ROLE ... NOLOGIN`, requires approval).
+- **Rotation:** generate a new strong password in the owner console/secret store, update the local protected env file, restart the MCP server/Codex MCP session, verify health/metadata, then confirm old password no longer works. Update audit/owner records as required. Do not paste either password into chat.
+
+## 6. Known pre-existing repository risks (out of scope, not modified)
+
+Inspection found the existing CRM frontend authenticates client-side and several repository SQL policies (`emergency-containment.sql`, `rls-policies-complete.sql`) are not applied in the live database; 14 existing public tables are accessible with the browser anon key. This connector does **not** modify CRM business workflows, frontend auth, or existing RLS policies; it adds only the separate `medexone_mcp` schema/role/views. Remediation of those pre-existing risks requires separate owner approval and work.
+
+## 7. Verification
+
+`npm test` includes contract/schema, pagination/watermark, access/write-denial against fixtures, resilience (auth expiry/revocation, outage, timeout, rate limit, partial response, unavailable history), reconciliation, MCP protocol smoke, and SQL guardrail tests. Live database privilege checks are provided in `sql/003_verify_readonly_setup.sql` and must be run by the database owner; live credential/revocation and source-access tests remain blocked pending an approved read-only credential.

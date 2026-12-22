@@ -1,0 +1,28 @@
+{
+  "name": "medexone-crm-mcp-readonly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only local STDIO MCP connector for Medexone CRM reconciliation (Xero).",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "medexone-crm-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "smoke": "node src/smoke.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}
